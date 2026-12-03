@@ -78,6 +78,7 @@
   var CSS = '' +
     'body.semanita-pendiente .destacado-banner{display:none!important}' +
     'body.semanita-pendiente .countdown-timer,body.semanita-pendiente [data-timer-label]{display:none!important}' +
+    'body.semanita-pendiente .esp-products>h2,body.semanita-pendiente .esp-products>.hint{display:none!important}' +
     '.product-carousel.sem-vacia{display:block!important;overflow:visible!important;padding-bottom:0!important}' +
     '.sem-pend{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:26px;max-width:860px;margin:10px auto 6px;' +
     'background:linear-gradient(135deg,#027540 0%,#0a9a58 55%,#01502b 100%);border-radius:24px;padding:26px 30px;color:#fff;' +
