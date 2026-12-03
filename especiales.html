@@ -2210,6 +2210,7 @@
     </div>
   </main>
 
+  <script src="/semanita.js"></script>
   <script>
     // ===== Semanita del Ahorro Countdown (Miércoles a Domingo) =====
     const PROMO_MONTHS = [
@@ -2241,8 +2242,13 @@
       const labelElement = document.querySelector('[data-timer-label]');
       const dateElement = document.getElementById('promo-date');
       if (!timerElement || !labelElement || !dateElement) return;
+      // La vigencia real la decide /semanita.js con las fechas de la Semanita cargada.
+      const estSem = window.Semanita && window.Semanita.estado;
+      if (!estSem || !estSem.vigente) { labelElement.textContent = ''; timerElement.textContent = ''; return; }
       const now = new Date();
-      const { start, end } = getPromoWindow(now);
+      let { start, end } = getPromoWindow(now);
+      if (estSem.hasta) end = window.Semanita.finDe(estSem.hasta);
+      if (estSem.desde) start = new Date(estSem.desde + 'T00:00:00');
       const active = now >= start && now <= end;
       const target = active ? end : start;
       const diff = target - now;
@@ -2262,7 +2268,7 @@
         if (minutes > 0 || parts.length === 0) parts.push(`${minutes} minuto${minutes !== 1 ? 's' : ''}`);
         timerElement.textContent = parts.join(', ').replace(/, ([^,]*)$/, ' y $1');
       }
-      dateElement.textContent = formatPromoRange(start, end);
+      dateElement.textContent = window.Semanita.rango(estSem);
     }
     if (document.querySelector('.countdown-timer')) {
       updateMiercolazoCountdown();
@@ -2346,42 +2352,36 @@
         return;
       }
 
-      // Reference to the especialesTienda node
+      // La lista (especialesTienda) y sus fechas (semanitaInfo). Si la Semanita ya terminó y no se ha
+      // cargado la nueva, /semanita.js muestra "nuevas promociones en proceso" en vez de ofertas viejas.
       const especialesRef = ref(database, 'especialesTienda');
-      
-      // Listen for real-time updates
-      onValue(especialesRef, (snapshot) => {
-        try {
-          const data = snapshot.val();
-          
-          if (!data) {
-            console.warn('No data found in especialesTienda node');
-            productsContainer.innerHTML = '<p style="text-align: center; padding: 2rem; color: #666;">No hay productos disponibles en este momento.</p>';
-            return;
-          }
+      const infoRef = ref(database, 'semanitaInfo');
+      let datos, info, tengoDatos = false, tengoInfo = false, turno = 0;
 
-          // Clear existing products
-          productsContainer.innerHTML = '';
-          
-          // Convert object to array and render products
-          const products = Object.values(data);
-          console.log(`Loading ${products.length} products from especialesTienda`);
-          
-          products.forEach(product => {
-            const card = createProductCard(product);
-            productsContainer.appendChild(card);
-          });
-          
+      function pintarProductos(items) {
+        console.log(`Loading ${items.length} products from especialesTienda`);
+        items.forEach(product => productsContainer.appendChild(createProductCard(product)));
+      }
+      async function refrescar() {
+        if (!tengoDatos || !tengoInfo) return;
+        const miTurno = ++turno;
+        try {
+          const items = window.Semanita.limpiar(datos);
+          const est = await window.Semanita.evaluar(items, info && typeof info === 'object' ? info : null);
+          if (miTurno !== turno) return; // llegó una actualización más nueva
+          window.Semanita.aplicar(est, productsContainer, items, pintarProductos);
         } catch (error) {
           console.error('Error processing Firebase data:', error);
           productsContainer.innerHTML = '<p style="text-align: center; padding: 2rem; color: #d32f2f;">Error al cargar los productos. Por favor, intenta más tarde.</p>';
         }
-      }, (error) => {
+      }
+      const fallo = (error) => {
         console.error('Firebase read error:', error);
-        if (productsContainer) {
-          productsContainer.innerHTML = '<p style="text-align: center; padding: 2rem; color: #d32f2f;">Error al conectar con la base de datos. Por favor, verifica tu conexión.</p>';
-        }
-      });
+        productsContainer.innerHTML = '<p style="text-align: center; padding: 2rem; color: #d32f2f;">Error al conectar con la base de datos. Por favor, verifica tu conexión.</p>';
+      };
+      onValue(especialesRef, (snapshot) => { datos = snapshot.val(); tengoDatos = true; refrescar(); }, fallo);
+      // Si no se pueden leer las fechas, se sigue con la regla miércoles–domingo.
+      onValue(infoRef, (snapshot) => { info = snapshot.val(); tengoInfo = true; refrescar(); }, () => { info = null; tengoInfo = true; refrescar(); });
     }
 
     // Initialize products when DOM is ready
