@@ -150,7 +150,7 @@
 
 <script>
 // ====== Acceso (NO es seguridad fuerte: es solo para que no entre cualquiera) ======
-const CLAVE = "mexiquense";          // <-- Oscar puede cambiarla
+const CLAVE = "radio-mexi-2026";     // <-- Oscar: cámbiala por una que no se adivine (no es seguridad fuerte)
 function abrirApp(){ document.getElementById("gate").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden"); }
 if(localStorage.getItem("radio_ok")==="1") abrirApp();
@@ -166,7 +166,7 @@ const $ = id => document.getElementById(id);
 const music = $("musicEl");
 let MUSICA=[], SPOTS=[];
 let encendido=false, enSpot=false;
-let idxSpot=0, listaRepro=[], idxMus=0, restante=0, intervaloSeg=900, spotAudio=null, tick=null;
+let idxSpot=0, listaRepro=[], idxMus=0, proximoSpot=0, intervaloSeg=900, spotAudio=null, tick=null;
 
 const cfg = { intervalo:15, vol:80, duck:15, h1:9, h2:21, orden:"rotacion", shuffle:"si" };
 
@@ -226,7 +226,7 @@ function sonarSpot(i){
       $("dot").className="dot on"; $("estadoTxt").textContent="Sonando";
       const cur=MUSICA.find(x=>x.file===listaRepro[idxMus % Math.max(1,listaRepro.length)]);
       $("ahora").textContent = listaRepro.length? ("🎵 "+(cur?cur.nombre:"Música")) : "Sin música cargada";
-      $("ahora").className="ahora"; restante=intervaloSeg;
+      $("ahora").className="ahora"; proximoSpot=Date.now()+intervaloSeg*1000;
     }
   };
   spotAudio.addEventListener("ended",fin);
@@ -238,7 +238,7 @@ function siguienteSpot(){ if(cfg.orden==="aleatorio") return Math.floor(Math.ran
 
 // ====== Encender / apagar ======
 function encender(){
-  encendido=true; restante=intervaloSeg;
+  encendido=true; proximoSpot=Date.now()+intervaloSeg*1000;
   $("power").textContent="⏸  Apagar"; $("power").className="power";
   $("dot").className="dot on"; $("estadoTxt").textContent="Sonando";
   const hayMusica = ponMusica();
@@ -262,39 +262,50 @@ function loop(){
     $("estadoTxt").textContent="Fuera de horario";
     $("cuenta").innerHTML='Próximo spot en <b>—</b> (fuera de horario)';
     if(!music.paused) music.pause();
+    proximoSpot=Date.now()+intervaloSeg*1000;   // al volver al horario, espera un intervalo completo
     return;
   }
   if(music.paused && listaRepro.length) ponMusica();
   $("estadoTxt").textContent="Sonando";
   if(SPOTS.length===0){ $("cuenta").innerHTML='Sin spots cargados'; return; }
-  restante--;
+  // reloj de pared: el setInterval se estrangula en segundo plano, pero Date.now() no
+  let restante=Math.ceil((proximoSpot-Date.now())/1000);
   if(restante<=0){ sonarSpot(siguienteSpot()); return; }
+  if(restante>intervaloSeg) restante=intervaloSeg;
   const m=Math.floor(restante/60), s=restante%60;
   $("cuenta").innerHTML=`Próximo spot en <b>${m}:${String(s).padStart(2,'0')}</b>`;
   $("barra").style.width=(100*(intervaloSeg-restante)/intervaloSeg)+"%";
 }
 
 // ====== Listas ======
+// arma una fila usando textContent (a prueba de XSS cuando el nombre lo suba un usuario en Fase 2)
+function fila(num, nombre, dur, onPlay){
+  const d=document.createElement("div"); d.className="row";
+  const n=document.createElement("span"); n.className="n"; n.textContent=num;
+  const nm=document.createElement("span"); nm.className="nom"; nm.textContent=nombre;
+  d.appendChild(n); d.appendChild(nm);
+  if(dur){ const du=document.createElement("span"); du.className="dur"; du.textContent=dur; d.appendChild(du); }
+  const b=document.createElement("button"); b.className="play"; b.textContent="▶"; b.onclick=onPlay;
+  d.appendChild(b);
+  return d;
+}
+function vacio(txt){ const v=document.createElement("div"); v.className="vacio"; v.textContent=txt; return v; }
 function pintarListas(){
-  const lm=$("listaMusica");
-  if(MUSICA.length===0){ lm.innerHTML='<div class="vacio">Aún no hay canciones cargadas. Se agregan subiendo tus MP3 (lo hace Oscar / Claude por ahora).</div>'; }
-  else{ lm.innerHTML=""; MUSICA.forEach((m,i)=>{
-    const d=document.createElement("div"); d.className="row";
-    d.innerHTML=`<span class="n">${i+1}</span><span class="nom">${m.nombre}</span><button class="play">▶</button>`;
-    d.querySelector(".play").onclick=()=>{ idxMus=listaRepro.indexOf(m.file); if(idxMus<0)idxMus=0; if(!encendido)encender(); else ponMusica(); };
-    lm.appendChild(d); }); }
+  const lm=$("listaMusica"); lm.textContent="";
+  if(MUSICA.length===0){ lm.appendChild(vacio("Aún no hay canciones cargadas. Se agregan subiendo tus MP3 (lo hace Oscar / Claude por ahora).")); }
+  else{ MUSICA.forEach((m,i)=>{
+    lm.appendChild(fila(i+1, m.nombre, "", ()=>{ idxMus=listaRepro.indexOf(m.file); if(idxMus<0)idxMus=0; if(!encendido)encender(); else ponMusica(); }));
+  }); }
 
-  const ls=$("listaSpots");
-  if(SPOTS.length===0){ ls.innerHTML='<div class="vacio">Aún no hay spots cargados.</div>'; }
-  else{ ls.innerHTML=""; SPOTS.forEach((s,i)=>{
-    const d=document.createElement("div"); d.className="row";
-    d.innerHTML=`<span class="n">${i+1}</span><span class="nom">${s.nombre}</span><span class="dur">${s.dur||""}</span><button class="play">▶</button>`;
-    d.querySelector(".play").onclick=()=>sonarSpot(i);
-    ls.appendChild(d); }); }
+  const ls=$("listaSpots"); ls.textContent="";
+  if(SPOTS.length===0){ ls.appendChild(vacio("Aún no hay spots cargados.")); }
+  else{ SPOTS.forEach((s,i)=>{
+    ls.appendChild(fila(i+1, s.nombre, s.dur||"", ()=>sonarSpot(i)));
+  }); }
 }
 
 // ====== Eventos ======
-$("intervalo").oninput=e=>{cfg.intervalo=+e.target.value||1;pintarVals();guardarCfg();if(encendido&&!enSpot)restante=Math.min(restante,intervaloSeg);};
+$("intervalo").oninput=e=>{cfg.intervalo=+e.target.value||1;pintarVals();guardarCfg();if(encendido&&!enSpot)proximoSpot=Math.min(proximoSpot,Date.now()+intervaloSeg*1000);};
 $("vol").oninput=e=>{cfg.vol=+e.target.value;pintarVals();guardarCfg();if(!enSpot&&!music.paused)music.volume=volBase();};
 $("duck").oninput=e=>{cfg.duck=+e.target.value;pintarVals();guardarCfg();if(enSpot&&!music.paused)music.volume=volBase()*(cfg.duck/100);};
 $("h1").oninput=e=>{cfg.h1=+e.target.value;guardarCfg();};
