@@ -1,0 +1,11 @@
+{
+  "musica": [],
+  "spots": [
+    { "file": "/musica/spots/1-navidad.mp3",       "nombre": "Jingle Navidad",                 "dur": "41s" },
+    { "file": "/musica/spots/2-navidad-corto.mp3", "nombre": "Jingle Navidad (corto)",         "dur": "31s" },
+    { "file": "/musica/spots/3-whatsapp.mp3",      "nombre": "Spot WhatsApp",                  "dur": "32s" },
+    { "file": "/musica/spots/4-semanita.mp3",      "nombre": "Spot Semanita del Ahorro",       "dur": "37s" },
+    { "file": "/musica/spots/5-jingle-anio.mp3",   "nombre": "Jingle cantado (todo el año)",   "dur": "32s" },
+    { "file": "/musica/spots/6-jingle-navidad.mp3","nombre": "Jingle cantado (Navidad)",       "dur": "36s" }
+  ]
+}

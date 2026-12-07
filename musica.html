@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Radio Tienda · El Mexiquense Market</title>
+<style>
+  :root{
+    --verde:#1D8445; --verde-osc:#166b36; --verde-cl:#2aa35a;
+    --rojo:#ce1126; --crema:#fff8ec; --tinta:#10241a;
+    --gris:#6b7b72; --linea:#e3ece6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(160deg,#1D8445 0%,#166b36 100%);
+    color:var(--tinta);min-height:100vh;display:flex;justify-content:center;
+    padding:24px 14px 60px;
+  }
+  .app{width:100%;max-width:520px}
+  .marca{text-align:center;color:#fff;margin-bottom:18px}
+  .marca h1{font-size:15px;letter-spacing:3px;font-weight:800;opacity:.92}
+  .marca .sub{font-size:26px;font-weight:900;letter-spacing:.5px;margin-top:2px}
+  .marca .sub span{color:#ffd84d}
+
+  .card{background:var(--crema);border-radius:20px;padding:22px;margin-bottom:16px;
+    box-shadow:0 18px 40px rgba(0,0,0,.18)}
+
+  .estado{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .dot{width:12px;height:12px;border-radius:50%;background:#c3ccc7;flex:none}
+  .dot.on{background:var(--verde-cl);box-shadow:0 0 0 5px rgba(42,163,90,.2)}
+  .dot.spot{background:var(--rojo);box-shadow:0 0 0 5px rgba(206,17,38,.2)}
+  .estado b{font-size:13px;letter-spacing:.5px;text-transform:uppercase;color:var(--gris)}
+  .ahora{font-size:21px;font-weight:800;margin:4px 0 2px;min-height:28px;line-height:1.2}
+  .ahora.spot{color:var(--rojo)}
+  .cuenta{color:var(--gris);font-size:14px}
+  .cuenta b{color:var(--verde-osc);font-variant-numeric:tabular-nums}
+
+  .barra{height:8px;background:var(--linea);border-radius:6px;overflow:hidden;margin:16px 0 20px}
+  .barra i{display:block;height:100%;width:0;background:var(--verde-cl);transition:width .4s linear}
+
+  .btns{display:flex;gap:10px}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:14px;font-weight:800}
+  .power{flex:1;padding:18px;font-size:18px;color:#fff;background:var(--verde);transition:transform .1s,background .2s}
+  .power:active{transform:scale(.98)}
+  .power.off{background:var(--rojo)}
+  .test{padding:18px 16px;font-size:14px;background:#fff;color:var(--verde-osc);border:2px solid var(--verde)}
+  .test:active{transform:scale(.98)}
+
+  h3{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gris);margin-bottom:14px;font-weight:800}
+  .fila{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--linea);gap:12px}
+  .fila:last-child{border-bottom:none}
+  .fila label{font-size:15px;font-weight:600}
+  .fila .val{font-weight:800;color:var(--verde-osc);min-width:54px;text-align:right}
+  input[type=range]{flex:1;accent-color:var(--verde)}
+  input[type=number]{width:62px;padding:7px;border:1px solid var(--linea);border-radius:9px;font-size:15px;font-weight:700;text-align:center;font-family:inherit}
+  select{padding:8px 10px;border:1px solid var(--linea);border-radius:9px;font-size:14px;font-weight:700;font-family:inherit;background:#fff}
+  .sw{display:flex;align-items:center;gap:8px}
+
+  .row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--linea)}
+  .row:last-child{border-bottom:none}
+  .row .n{width:26px;height:26px;border-radius:50%;background:var(--verde);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+  .row .nom{flex:1;font-size:15px;font-weight:600}
+  .row .dur{color:var(--gris);font-size:13px}
+  .play{width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--verde);color:var(--verde);font-size:14px;flex:none}
+  .vacio{color:var(--gris);font-size:14px;padding:8px 0;line-height:1.5}
+
+  .pie{color:#dff3e6;font-size:12px;text-align:center;padding:0 6px;line-height:1.5}
+
+  /* gate de acceso */
+  #gate{position:fixed;inset:0;background:linear-gradient(160deg,#1D8445,#166b36);
+    display:flex;align-items:center;justify-content:center;padding:24px;z-index:50}
+  #gate .box{background:var(--crema);border-radius:20px;padding:28px;width:100%;max-width:340px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+  #gate h2{font-size:17px;margin-bottom:4px}
+  #gate p{color:var(--gris);font-size:13px;margin-bottom:16px}
+  #gate input{width:100%;padding:14px;border:1px solid var(--linea);border-radius:12px;font-size:16px;text-align:center;font-family:inherit;margin-bottom:12px}
+  #gate button{width:100%;padding:14px;background:var(--verde);color:#fff;font-size:16px}
+  #gate .err{color:var(--rojo);font-size:13px;font-weight:700;min-height:18px;margin-top:8px}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- ACCESO -->
+<div id="gate">
+  <div class="box">
+    <h2>Radio Tienda</h2>
+    <p>El Mexiquense Market · solo personal</p>
+    <input type="password" id="clave" placeholder="Clave de acceso" autocomplete="off">
+    <button id="entrar">Entrar</button>
+    <div class="err" id="gerr"></div>
+  </div>
+</div>
+
+<div class="app hidden" id="app">
+  <div class="marca">
+    <h1>EL MEXIQUENSE MARKET</h1>
+    <div class="sub">RADIO <span>TIENDA</span></div>
+  </div>
+
+  <!-- REPRODUCTOR -->
+  <div class="card">
+    <div class="estado"><span class="dot" id="dot"></span><b id="estadoTxt">Apagado</b></div>
+    <div class="ahora" id="ahora">Dale "Encender" para empezar</div>
+    <div class="cuenta" id="cuenta">Próximo spot en <b>—</b></div>
+    <div class="barra"><i id="barra"></i></div>
+    <div class="btns">
+      <button class="power off" id="power">▶  Encender</button>
+      <button class="test" id="test">Probar spot</button>
+    </div>
+  </div>
+
+  <!-- AJUSTES -->
+  <div class="card">
+    <h3>Ajustes</h3>
+    <div class="fila"><label>Spot cada</label>
+      <input type="number" id="intervalo" min="1" max="120" value="15"><span class="val">min</span></div>
+    <div class="fila"><label>Volumen música</label>
+      <input type="range" id="vol" min="0" max="100" value="80"><span class="val" id="volVal">80%</span></div>
+    <div class="fila"><label>Música durante el spot</label>
+      <input type="range" id="duck" min="0" max="60" value="15"><span class="val" id="duckVal">15%</span></div>
+    <div class="fila"><label>Horario</label>
+      <div class="sw"><input type="number" id="h1" min="0" max="23" value="9" style="width:52px">
+      <span style="color:var(--gris)">a</span>
+      <input type="number" id="h2" min="0" max="24" value="21" style="width:52px"></div></div>
+    <div class="fila"><label>Orden de spots</label>
+      <select id="orden"><option value="rotacion">En rotación</option><option value="aleatorio">Aleatorio</option></select></div>
+    <div class="fila"><label>Música aleatoria</label>
+      <select id="shuffle"><option value="si">Sí</option><option value="no">No</option></select></div>
+  </div>
+
+  <!-- MUSICA -->
+  <div class="card">
+    <h3>Música</h3>
+    <div id="listaMusica"></div>
+  </div>
+
+  <!-- SPOTS -->
+  <div class="card">
+    <h3>Spots</h3>
+    <div id="listaSpots"></div>
+  </div>
+
+  <p class="pie">Esta página es solo para el personal de la tienda. Déjala abierta y conectada a las bocinas.</p>
+</div>
+
+<!-- audio de la música (los spots usan su propio Audio) -->
+<audio id="musicEl"></audio>
+
+<script>
+// ====== Acceso (NO es seguridad fuerte: es solo para que no entre cualquiera) ======
+const CLAVE = "radio-mexi-2026";     // <-- Oscar: cámbiala por una que no se adivine (no es seguridad fuerte)
+function abrirApp(){ document.getElementById("gate").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden"); }
+if(localStorage.getItem("radio_ok")==="1") abrirApp();
+document.getElementById("entrar").onclick=()=>{
+  if(document.getElementById("clave").value.trim()===CLAVE){
+    try{localStorage.setItem("radio_ok","1");}catch(e){} abrirApp();
+  }else{ document.getElementById("gerr").textContent="Clave incorrecta"; }
+};
+document.getElementById("clave").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("entrar").click();});
+
+// ====== Estado ======
+const $ = id => document.getElementById(id);
+const music = $("musicEl");
+let MUSICA=[], SPOTS=[];
+let encendido=false, enSpot=false;
+let idxSpot=0, listaRepro=[], idxMus=0, proximoSpot=0, intervaloSeg=900, spotAudio=null, tick=null;
+
+const cfg = { intervalo:15, vol:80, duck:15, h1:9, h2:21, orden:"rotacion", shuffle:"si" };
+
+// ====== Ajustes guardados ======
+function cargarCfg(){
+  try{ Object.assign(cfg, JSON.parse(localStorage.getItem("radio_cfg")||"{}")); }catch(e){}
+  $("intervalo").value=cfg.intervalo; $("vol").value=cfg.vol; $("duck").value=cfg.duck;
+  $("h1").value=cfg.h1; $("h2").value=cfg.h2; $("orden").value=cfg.orden; $("shuffle").value=cfg.shuffle;
+  pintarVals();
+}
+function guardarCfg(){ try{localStorage.setItem("radio_cfg",JSON.stringify(cfg));}catch(e){} }
+function pintarVals(){ $("volVal").textContent=cfg.vol+"%"; $("duckVal").textContent=cfg.duck+"%";
+  intervaloSeg=Math.max(1,cfg.intervalo)*60; }
+
+// ====== Cargar manifiesto ======
+async function cargar(){
+  try{
+    const r = await fetch("/musica/lista.json",{cache:"no-store"});
+    const j = await r.json();
+    MUSICA = j.musica||[]; SPOTS = j.spots||[];
+  }catch(e){ MUSICA=[]; SPOTS=[]; }
+  pintarListas();
+  prepararPlaylist();
+}
+function prepararPlaylist(){
+  listaRepro = MUSICA.map(m=>m.file);
+  if(cfg.shuffle==="si"){ for(let i=listaRepro.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[listaRepro[i],listaRepro[j]]=[listaRepro[j],listaRepro[i]];} }
+  idxMus=0;
+}
+
+// ====== Música ======
+function volBase(){ return cfg.vol/100; }
+function ponMusica(){
+  if(listaRepro.length===0){ return false; }
+  music.src = listaRepro[idxMus % listaRepro.length];
+  music.volume = enSpot ? volBase()*(cfg.duck/100) : volBase();
+  music.play().catch(()=>{});
+  const m = MUSICA.find(x=>x.file===listaRepro[idxMus % listaRepro.length]);
+  if(!enSpot){ $("ahora").textContent="🎵 "+(m?m.nombre:"Música"); $("ahora").className="ahora"; }
+  return true;
+}
+music.addEventListener("ended",()=>{ idxMus++; if(encendido) ponMusica(); });
+
+// ====== Spots ======
+function sonarSpot(i){
+  if(enSpot) return;
+  const s=SPOTS[i]; if(!s) return;
+  enSpot=true;
+  $("dot").className="dot spot"; $("estadoTxt").textContent="Spot al aire";
+  $("ahora").textContent="📣 "+s.nombre; $("ahora").className="ahora spot";
+  if(!music.paused) music.volume = volBase()*(cfg.duck/100);   // duck
+  spotAudio=new Audio(s.file); spotAudio.volume=1;
+  const fin=()=>{
+    enSpot=false; spotAudio=null;
+    if(!music.paused) music.volume = volBase();                // restaurar
+    if(encendido){
+      $("dot").className="dot on"; $("estadoTxt").textContent="Sonando";
+      const cur=MUSICA.find(x=>x.file===listaRepro[idxMus % Math.max(1,listaRepro.length)]);
+      $("ahora").textContent = listaRepro.length? ("🎵 "+(cur?cur.nombre:"Música")) : "Sin música cargada";
+      $("ahora").className="ahora"; proximoSpot=Date.now()+intervaloSeg*1000;
+    }
+  };
+  spotAudio.addEventListener("ended",fin);
+  spotAudio.addEventListener("error",fin);
+  spotAudio.play().catch(fin);
+}
+function siguienteSpot(){ if(cfg.orden==="aleatorio") return Math.floor(Math.random()*SPOTS.length);
+  const i=idxSpot; idxSpot=(idxSpot+1)%Math.max(1,SPOTS.length); return i; }
+
+// ====== Encender / apagar ======
+function encender(){
+  encendido=true; proximoSpot=Date.now()+intervaloSeg*1000;
+  $("power").textContent="⏸  Apagar"; $("power").className="power";
+  $("dot").className="dot on"; $("estadoTxt").textContent="Sonando";
+  const hayMusica = ponMusica();
+  if(!hayMusica){ $("ahora").textContent="Sin música cargada (agrega canciones)"; $("ahora").className="ahora"; }
+  if(!tick) tick=setInterval(loop,1000);
+}
+function apagar(){
+  encendido=false; music.pause();
+  if(spotAudio){ spotAudio.pause(); spotAudio=null; enSpot=false; }
+  $("power").textContent="▶  Encender"; $("power").className="power off";
+  $("dot").className="dot"; $("estadoTxt").textContent="Apagado";
+  $("ahora").textContent='Dale "Encender" para empezar';
+  $("cuenta").innerHTML='Próximo spot en <b>—</b>'; $("barra").style.width="0%";
+}
+
+// ====== Loop ======
+function loop(){
+  if(!encendido || enSpot) return;
+  const h=new Date().getHours();
+  if(!(h>=cfg.h1 && h<cfg.h2)){
+    $("estadoTxt").textContent="Fuera de horario";
+    $("cuenta").innerHTML='Próximo spot en <b>—</b> (fuera de horario)';
+    if(!music.paused) music.pause();
+    proximoSpot=Date.now()+intervaloSeg*1000;   // al volver al horario, espera un intervalo completo
+    return;
+  }
+  if(music.paused && listaRepro.length) ponMusica();
+  $("estadoTxt").textContent="Sonando";
+  if(SPOTS.length===0){ $("cuenta").innerHTML='Sin spots cargados'; return; }
+  // reloj de pared: el setInterval se estrangula en segundo plano, pero Date.now() no
+  let restante=Math.ceil((proximoSpot-Date.now())/1000);
+  if(restante<=0){ sonarSpot(siguienteSpot()); return; }
+  if(restante>intervaloSeg) restante=intervaloSeg;
+  const m=Math.floor(restante/60), s=restante%60;
+  $("cuenta").innerHTML=`Próximo spot en <b>${m}:${String(s).padStart(2,'0')}</b>`;
+  $("barra").style.width=(100*(intervaloSeg-restante)/intervaloSeg)+"%";
+}
+
+// ====== Listas ======
+// arma una fila usando textContent (a prueba de XSS cuando el nombre lo suba un usuario en Fase 2)
+function fila(num, nombre, dur, onPlay){
+  const d=document.createElement("div"); d.className="row";
+  const n=document.createElement("span"); n.className="n"; n.textContent=num;
+  const nm=document.createElement("span"); nm.className="nom"; nm.textContent=nombre;
+  d.appendChild(n); d.appendChild(nm);
+  if(dur){ const du=document.createElement("span"); du.className="dur"; du.textContent=dur; d.appendChild(du); }
+  const b=document.createElement("button"); b.className="play"; b.textContent="▶"; b.onclick=onPlay;
+  d.appendChild(b);
+  return d;
+}
+function vacio(txt){ const v=document.createElement("div"); v.className="vacio"; v.textContent=txt; return v; }
+function pintarListas(){
+  const lm=$("listaMusica"); lm.textContent="";
+  if(MUSICA.length===0){ lm.appendChild(vacio("Aún no hay canciones cargadas. Se agregan subiendo tus MP3 (lo hace Oscar / Claude por ahora).")); }
+  else{ MUSICA.forEach((m,i)=>{
+    lm.appendChild(fila(i+1, m.nombre, "", ()=>{ idxMus=listaRepro.indexOf(m.file); if(idxMus<0)idxMus=0; if(!encendido)encender(); else ponMusica(); }));
+  }); }
+
+  const ls=$("listaSpots"); ls.textContent="";
+  if(SPOTS.length===0){ ls.appendChild(vacio("Aún no hay spots cargados.")); }
+  else{ SPOTS.forEach((s,i)=>{
+    ls.appendChild(fila(i+1, s.nombre, s.dur||"", ()=>sonarSpot(i)));
+  }); }
+}
+
+// ====== Eventos ======
+$("intervalo").oninput=e=>{cfg.intervalo=+e.target.value||1;pintarVals();guardarCfg();if(encendido&&!enSpot)proximoSpot=Math.min(proximoSpot,Date.now()+intervaloSeg*1000);};
+$("vol").oninput=e=>{cfg.vol=+e.target.value;pintarVals();guardarCfg();if(!enSpot&&!music.paused)music.volume=volBase();};
+$("duck").oninput=e=>{cfg.duck=+e.target.value;pintarVals();guardarCfg();if(enSpot&&!music.paused)music.volume=volBase()*(cfg.duck/100);};
+$("h1").oninput=e=>{cfg.h1=+e.target.value;guardarCfg();};
+$("h2").oninput=e=>{cfg.h2=+e.target.value;guardarCfg();};
+$("orden").onchange=e=>{cfg.orden=e.target.value;guardarCfg();};
+$("shuffle").onchange=e=>{cfg.shuffle=e.target.value;guardarCfg();prepararPlaylist();};
+$("power").onclick=()=> encendido? apagar() : encender();
+$("test").onclick=()=>{ if(SPOTS.length) sonarSpot(siguienteSpot()); };
+
+// ====== init ======
+cargarCfg();
+cargar();
+</script>
+</body>
+</html>
