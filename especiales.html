@@ -2134,6 +2134,21 @@
     @media (min-width:1024px){
       .especiales-page .product-carousel{ justify-content: safe center; }
     }
+
+    /* Movil: hero compacto para que los productos se vean casi de entrada */
+    @media (max-width:640px){
+      .esp-hero{ margin:.85rem auto 0; padding:0 1rem; }
+      .esp-hero-inner{ padding:1.45rem 1.2rem; border-radius:22px; }
+      .esp-title{ font-size:1.72rem; margin:.55rem 0 .3rem; }
+      .esp-sub{ font-size:.9rem; line-height:1.35; }
+      .esp-timerbox{ margin-top:.95rem; padding:.65rem .85rem; gap:.45rem .8rem; border-radius:15px; }
+      .especiales-page .timer.countdown-timer{ font-size:1.2rem; padding:.2rem .55rem; }
+      .esp-timerbox .lbl{ font-size:.88rem; }
+      .esp-daterange{ font-size:.82rem; }
+      .esp-products{ margin:1.1rem auto 3rem; padding:0 1rem; }
+      .esp-products h2{ font-size:1.32rem; }
+      .esp-products .hint{ margin-bottom:.85rem; font-size:.88rem; }
+    }
   </style>
 </head>
 <body class="especiales-page">
@@ -2182,14 +2197,28 @@
     .destacado-seal{display:inline-block;margin-top:.5rem;background:#FFD100;color:#7A0F0F;
       font-weight:900;font-size:1.12rem;padding:.45rem 1.15rem;border-radius:999px;
       box-shadow:0 6px 16px rgba(0,0,0,.25);transform:rotate(-3deg)}
-    @media(max-width:640px){.destacado-inner{grid-template-columns:1fr;text-align:center;padding:26px 22px}
-      .destacado-pricebox{margin-top:.4rem}.destacado-desc{margin-inline:auto}}
+    @media(max-width:640px){
+      /* Franja compacta: nombre a la izquierda, precio a la derecha, para no
+         empujar los productos fuera de la primera pantalla */
+      .destacado-banner{margin:.8rem auto .2rem;padding:0 1rem}
+      .destacado-inner{grid-template-columns:1fr auto;text-align:left;align-items:center;
+        padding:14px 16px;border-radius:18px;gap:14px}
+      .destacado-eyebrow{font-size:.64rem;padding:.24rem .6rem;letter-spacing:.3px}
+      .destacado-name{font-size:1.22rem;margin:.3rem 0 0;line-height:1.1}
+      .destacado-name br{display:none}
+      .destacado-desc{display:none}
+      .destacado-badge{display:none}
+      .destacado-pricebox{margin:0;text-align:right}
+      .destacado-antes{font-size:.8rem;margin:0}
+      .destacado-price{font-size:2.4rem;line-height:1}
+      .destacado-seal{font-size:.72rem;padding:.2rem .6rem;margin-top:.35rem}
+    }
   </style>
   <section class="destacado-banner" aria-label="Oferta destacada: Maltín Polar 6 pack">
     <div class="destacado-inner">
       <div class="destacado-text">
         <span class="destacado-eyebrow">⭐ Oferta destacada</span>
-        <h2 class="destacado-name">Maltín Polar<br>6 pack</h2>
+        <h2 class="destacado-name">Maltín Polar <br>6 pack</h2>
         <p class="destacado-desc">La malta de siempre, bien fría para la mesa.</p>
         <span class="destacado-badge">Solo esta Semanita · Miércoles a Domingo</span>
       </div>
