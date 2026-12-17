@@ -7,30 +7,30 @@
   
   <!-- Página principal - Máxima prioridad -->
   <url>
-    <loc>https://elmexiquensemarket.com/</loc>
+    <loc>https://mexiquensemarket.com/</loc>
     <lastmod>2026-02-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://elmexiquensemarket.com/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://elmexiquensemarket.com/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://mexiquensemarket.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mexiquensemarket.com/" />
     <!-- Imágenes importantes de la página principal -->
     <image:image>
-      <image:loc>https://elmexiquensemarket.com/PROMOS.png</image:loc>
+      <image:loc>https://mexiquensemarket.com/PROMOS.png</image:loc>
       <image:caption>Ofertas exclusivas supermercado latino El Mexiquense Market</image:caption>
       <image:title>Promociones El Mexiquense Market</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://elmexiquensemarket.com/miercolazo.png</image:loc>
+      <image:loc>https://mexiquensemarket.com/miercolazo.png</image:loc>
       <image:caption>Miercolazo descuentos especiales productos mexicanos</image:caption>
       <image:title>Miercolazo El Mexiquense</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://elmexiquensemarket.com/lechelala.png</image:loc>
+      <image:loc>https://mexiquensemarket.com/lechelala.png</image:loc>
       <image:caption>Leche Lala productos lácteos frescos</image:caption>
       <image:title>Leche Lala</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://elmexiquensemarket.com/masecas.png</image:loc>
+      <image:loc>https://mexiquensemarket.com/masecas.png</image:loc>
       <image:caption>Harina Maseca para tortillas mexicanas</image:caption>
       <image:title>Maseca</image:title>
     </image:image>
@@ -38,38 +38,38 @@
   
   <!-- Página de recetas - Alta prioridad -->
   <url>
-    <loc>https://elmexiquensemarket.com/recetas/</loc>
+    <loc>https://mexiquensemarket.com/recetas/</loc>
     <lastmod>2026-02-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://elmexiquensemarket.com/recetas/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://elmexiquensemarket.com/recetas/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://mexiquensemarket.com/recetas/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://mexiquensemarket.com/recetas/" />
   </url>
   
   <!-- Secciones importantes dentro de la página principal -->
   <url>
-    <loc>https://elmexiquensemarket.com/#promociones</loc>
+    <loc>https://mexiquensemarket.com/#promociones</loc>
     <lastmod>2026-02-04</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   
   <url>
-    <loc>https://elmexiquensemarket.com/promos</loc>
-    <lastmod>2026-02-18</lastmod>
+    <loc>https://mexiquensemarket.com/especiales</loc>
+    <lastmod>2026-12-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   
   <url>
-    <loc>https://elmexiquensemarket.com/#recetas</loc>
+    <loc>https://mexiquensemarket.com/#recetas</loc>
     <lastmod>2026-02-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   
   <url>
-    <loc>https://elmexiquensemarket.com/#contacto</loc>
+    <loc>https://mexiquensemarket.com/#contacto</loc>
     <lastmod>2026-02-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
