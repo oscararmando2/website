@@ -27,7 +27,7 @@ Allow: /*.jpeg$
 Allow: /*.webp$
 
 # Sitemap para facilitar indexación
-Sitemap: https://elmexiquensemarket.com/sitemap.xml
+Sitemap: https://mexiquensemarket.com/sitemap.xml
 
 # Tiempo de crawl delay (opcional, evita sobrecarga)
 Crawl-delay: 1
