@@ -149,15 +149,25 @@
 <audio id="musicEl"></audio>
 
 <script>
-// ====== Acceso (NO es seguridad fuerte: es solo para que no entre cualquiera) ======
-const CLAVE = "radio-mexi-2026";     // <-- Oscar: cámbiala por una que no se adivine (no es seguridad fuerte)
+// ====== Acceso: la clave se revisa en el servidor ======
 function abrirApp(){ document.getElementById("gate").classList.add("hidden");
   document.getElementById("app").classList.remove("hidden"); }
-if(localStorage.getItem("radio_ok")==="1") abrirApp();
-document.getElementById("entrar").onclick=()=>{
-  if(document.getElementById("clave").value.trim()===CLAVE){
-    try{localStorage.setItem("radio_ok","1");}catch(e){} abrirApp();
-  }else{ document.getElementById("gerr").textContent="Clave incorrecta"; }
+try{ localStorage.removeItem("radio_ok"); }catch(e){}
+(async()=>{
+  const t=localStorage.getItem("radio_tok"); if(!t) return;
+  try{ const r=await fetch("/api/musica-acceso?t="+encodeURIComponent(t),{cache:"no-store"});
+    if((await r.json()).ok) abrirApp(); else localStorage.removeItem("radio_tok");
+  }catch(e){}
+})();
+document.getElementById("entrar").onclick=async()=>{
+  const err=document.getElementById("gerr"); err.textContent="";
+  try{
+    const r=await fetch("/api/musica-acceso",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({clave:document.getElementById("clave").value})});
+    const d=await r.json();
+    if(d.ok){ try{localStorage.setItem("radio_tok",d.token);}catch(e){} abrirApp(); }
+    else err.textContent="Clave incorrecta";
+  }catch(e){ err.textContent="Sin conexión, intenta de nuevo"; }
 };
 document.getElementById("clave").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("entrar").click();});
 
