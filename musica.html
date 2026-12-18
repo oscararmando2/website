@@ -134,6 +134,9 @@
   <div class="card">
     <h3>Música</h3>
     <div id="listaMusica"></div>
+    <label class="test" id="agregarLbl" style="display:block;text-align:center;margin-top:12px">＋ Agregar música de este aparato
+      <input type="file" id="agregar" accept="audio/*" multiple style="display:none"></label>
+    <div class="vacio" id="agregarMsg">Se guarda solo en esta tablet o compu, no se sube a internet.</div>
   </div>
 
   <!-- SPOTS -->
@@ -198,6 +201,7 @@ async function cargar(){
     const j = await r.json();
     MUSICA = j.musica||[]; SPOTS = j.spots||[];
   }catch(e){ MUSICA=[]; SPOTS=[]; }
+  try{ for(const c of await localTodas()) MUSICA.push({file:URL.createObjectURL(c.blob), nombre:c.nombre, localId:c.id}); }catch(e){}
   pintarListas();
   prepararPlaylist();
 }
@@ -287,6 +291,32 @@ function loop(){
   $("barra").style.width=(100*(intervaloSeg-restante)/intervaloSeg)+"%";
 }
 
+// ====== Música guardada en este aparato (no se sube a internet) ======
+function abrirDB(){ return new Promise((ok,no)=>{ const r=indexedDB.open("radio_tienda",1);
+  r.onupgradeneeded=()=>r.result.createObjectStore("canciones",{keyPath:"id",autoIncrement:true});
+  r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }); }
+async function tx(modo, fn){ const d=await abrirDB(); return new Promise((ok,no)=>{
+  const t=d.transaction("canciones",modo); const q=fn(t.objectStore("canciones"));
+  t.oncomplete=()=>ok(q&&q.result); t.onerror=()=>no(t.error); }); }
+const localTodas = ()=>tx("readonly", st=>st.getAll());
+const localGuardar = f=>tx("readwrite", st=>st.add({nombre:f.name.replace(/\.[^.]+$/,""), blob:f}));
+const localBorrar = id=>tx("readwrite", st=>st.delete(id));
+async function recargarMusica(){
+  MUSICA.forEach(m=>{ if(m.localId) URL.revokeObjectURL(m.file); });
+  const actual=music.src; await cargar();
+  if(!listaRepro.length){ music.pause(); music.removeAttribute("src"); $("ahora").textContent="Sin música cargada"; }
+  else if(encendido && !listaRepro.includes(actual)){ music.pause(); ponMusica(); }
+}
+$("agregar").onchange=async e=>{
+  const fs=[...e.target.files]; e.target.value=""; if(!fs.length) return;
+  const msg=$("agregarMsg"); msg.textContent="Guardando…";
+  try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist();
+    for(const f of fs) await localGuardar(f);
+    msg.textContent="Listo. Se guarda solo en esta tablet o compu, no se sube a internet.";
+  }catch(err){ msg.textContent="No se pudo guardar (puede que no haya espacio en este aparato)."; }
+  recargarMusica();
+};
+
 // ====== Listas ======
 // arma una fila usando textContent (a prueba de XSS cuando el nombre lo suba un usuario en Fase 2)
 function fila(num, nombre, dur, onPlay){
@@ -302,9 +332,13 @@ function fila(num, nombre, dur, onPlay){
 function vacio(txt){ const v=document.createElement("div"); v.className="vacio"; v.textContent=txt; return v; }
 function pintarListas(){
   const lm=$("listaMusica"); lm.textContent="";
-  if(MUSICA.length===0){ lm.appendChild(vacio("Aún no hay canciones cargadas. Se agregan subiendo tus MP3 (lo hace Oscar / Claude por ahora).")); }
+  if(MUSICA.length===0){ lm.appendChild(vacio("Aún no hay canciones. Usa el botón de abajo para agregar tus MP3.")); }
   else{ MUSICA.forEach((m,i)=>{
-    lm.appendChild(fila(i+1, m.nombre, "", ()=>{ idxMus=listaRepro.indexOf(m.file); if(idxMus<0)idxMus=0; if(!encendido)encender(); else ponMusica(); }));
+    const r=fila(i+1, m.nombre, "", ()=>{ idxMus=listaRepro.indexOf(m.file); if(idxMus<0)idxMus=0; if(!encendido)encender(); else ponMusica(); });
+    if(m.localId){ const x=document.createElement("button"); x.className="play"; x.textContent="✕"; x.title="Quitar";
+      x.onclick=async()=>{ if(!confirm("¿Quitar "+m.nombre+" de este aparato?")) return; await localBorrar(m.localId); recargarMusica(); };
+      r.appendChild(x); }
+    lm.appendChild(r);
   }); }
 
   const ls=$("listaSpots"); ls.textContent="";
