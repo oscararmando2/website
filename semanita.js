@@ -15,6 +15,7 @@
 (function () {
   'use strict';
   var CANAL_WA = 'https://whatsapp.com/channel/0029VbBpK3I2f3EFCBkqI42g';
+  var DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
   // Fecha de hoy en la zona de las tiendas (Missouri), como AAAA-MM-DD.
@@ -47,7 +48,7 @@
     var hoy = hoyTienda();
     if (!items.length) return Promise.resolve({ vigente: false, vacia: true });
     if (info && info.desde && info.hasta && hoy >= info.desde && hoy <= info.hasta) {
-      return Promise.resolve({ vigente: true, desde: info.desde, hasta: info.hasta });
+      return Promise.resolve({ vigente: true, desde: info.desde, hasta: info.hasta, titulo: info.titulo || '' });
     }
     var v = ventanaSemana(hoy);
     var porVentana = (hoy >= v.desde && hoy <= v.hasta) ? { vigente: true, desde: v.desde, hasta: v.hasta } : { vigente: false, proxima: v.desde };
@@ -61,9 +62,10 @@
   function fechaLarga(iso) { var p = iso.split('-').map(Number); return p[2] + ' de ' + MESES[p[1] - 1]; }
   function rango(est) {
     var a = est.desde.split('-').map(Number), b = est.hasta.split('-').map(Number);
+    var dA = DIAS[new Date(est.desde + 'T12:00:00Z').getUTCDay()], dB = DIAS[new Date(est.hasta + 'T12:00:00Z').getUTCDay()];
     return a[1] === b[1]
-      ? 'Promociones válidas del Miércoles ' + a[2] + ' al Domingo ' + b[2] + ' de ' + MESES[b[1] - 1] + ' ' + b[0]
-      : 'Promociones válidas del Miércoles ' + a[2] + ' de ' + MESES[a[1] - 1] + ' al Domingo ' + b[2] + ' de ' + MESES[b[1] - 1] + ' ' + b[0];
+      ? 'Promociones válidas del ' + dA + ' ' + a[2] + ' al ' + dB + ' ' + b[2] + ' de ' + MESES[b[1] - 1] + ' ' + b[0]
+      : 'Promociones válidas del ' + dA + ' ' + a[2] + ' de ' + MESES[a[1] - 1] + ' al ' + dB + ' ' + b[2] + ' de ' + MESES[b[1] - 1] + ' ' + b[0];
   }
   // Fin del último día de la Semanita, en hora de las tiendas (America/Chicago).
   function finDe(iso) {
@@ -109,6 +111,23 @@
       '</div></div>';
   }
 
+  // Si semanitaInfo trae `titulo` (p. ej. "Especiales de Navidad"), cambia los textos de "Semanita del Ahorro".
+  // Sin titulo todo queda como siempre.
+  var TXT = {};
+  function guardar(el, clave) { if (el && !(clave in TXT)) TXT[clave] = el.textContent; }
+  function ponerTitulo(est) {
+    var t = (est && est.titulo) || '';
+    var h1 = document.querySelector('.esp-title'), h2 = document.querySelector('#promos .section-title');
+    var badge = document.querySelector('.destacado-badge'), sub = document.querySelector('#promos > .muted, .esp-sub');
+    [[h1, 'h1'], [h2, 'h2'], [badge, 'badge'], [sub, 'sub']].forEach(function (x) { guardar(x[0], x[1]); });
+    var a = est && est.desde ? est.desde.split('-').map(Number) : null, b = est && est.hasta ? est.hasta.split('-').map(Number) : null;
+    var dias = (a && b) ? (a[1] === b[1] ? 'del ' + a[2] + ' al ' + b[2] + ' de ' + MESES[b[1] - 1] : 'del ' + a[2] + ' de ' + MESES[a[1] - 1] + ' al ' + b[2] + ' de ' + MESES[b[1] - 1]) : '';
+    if (h1) h1.textContent = t || TXT.h1;
+    if (h2) h2.textContent = t ? t.toUpperCase() : TXT.h2;
+    if (badge) badge.textContent = t ? 'Solo ' + dias : TXT.badge;
+    if (sub) sub.textContent = t ? 'Ofertas especiales ' + dias + ' en tu Mexiquense Market.' : TXT.sub;
+  }
+
   var S = {
     estado: null,                 // null = todavía no se sabe
     limpiar: limpiar,
@@ -124,6 +143,7 @@
         document.body.classList.remove('semanita-pendiente');
         if (contenedor) { contenedor.classList.remove('sem-vacia'); contenedor.innerHTML = ''; pintarProductos(items); }
         if (fecha) fecha.textContent = rango(est);
+        ponerTitulo(est);
       } else {
         document.body.classList.add('semanita-pendiente');
         if (contenedor) { contenedor.classList.add('sem-vacia'); contenedor.innerHTML = tarjetaPendiente(); }
